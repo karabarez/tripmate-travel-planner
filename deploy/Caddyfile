@@ -1,0 +1,7 @@
+# Caddy sits in front of the website. It gets a free HTTPS certificate from
+# Let's Encrypt for your domain, renews it automatically, and redirects http -> https.
+# WebSockets (live voting) pass through without extra settings.
+{$DOMAIN} {
+	encode gzip
+	reverse_proxy web:80
+}

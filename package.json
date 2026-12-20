@@ -1,0 +1,11 @@
+{
+  "name": "tripmate",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "setup": "node scripts/setup.mjs",
+    "dev": "node scripts/dev.mjs",
+    "test": "cd server && npm test",
+    "e2e": "node tests/e2e/run.mjs"
+  }
+}

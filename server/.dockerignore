@@ -1,0 +1,9 @@
+# Keep the build context small and keep secrets and local data OUT of the image.
+node_modules
+.env
+.env.*
+.data
+_dump.tgz
+_t.mjs
+test
+*.log

@@ -1,0 +1,5 @@
+# The image builds its own dist/ and installs its own node_modules.
+node_modules
+dist
+.env
+.env.*

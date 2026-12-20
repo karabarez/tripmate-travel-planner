@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.venv/
+__pycache__/
+.pytest_cache/
+.env
+*.log
+.data/
+ai/.models/
+
+# Local database snapshots and scratch files
+*.tgz
+_*.mjs

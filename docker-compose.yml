@@ -1,0 +1,60 @@
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: tripmate
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-tripmate}
+      POSTGRES_DB: tripmate
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports: ["5432:5432"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tripmate"]
+      interval: 3s
+      retries: 20
+
+  ai:
+    build: ./ai
+    environment:
+      AI_INTERNAL_KEY: ${AI_INTERNAL_KEY:-dev-internal-key}
+      MODELS_DIR: /models
+      # Optional AI model for itineraries and document answers (see ai/app/llm.py). Leave all
+      # empty to use the built-in planner and answers. Free choices: Ollama on your computer,
+      # or a free tier of an OpenAI-compatible API (Groq, Google Gemini...).
+      TRIPMATE_LLM: ${TRIPMATE_LLM:-auto}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-}
+      OLLAMA_URL: ${OLLAMA_URL:-http://host.docker.internal:11434}   # Ollama running on your Windows/Mac machine
+      LLM_BASE_URL: ${LLM_BASE_URL:-}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_MODEL: ${LLM_MODEL:-}
+      LLM_TIMEOUT: ${LLM_TIMEOUT:-}
+    volumes:
+      - models:/models   # the ~200 MB search models download here once
+
+  api:
+    build: ./server
+    depends_on:
+      db: { condition: service_healthy }
+      ai: { condition: service_started }
+    environment:
+      DATABASE_URL: postgres://tripmate:${POSTGRES_PASSWORD:-tripmate}@db:5432/tripmate
+      AI_URL: http://ai:8000
+      AI_INTERNAL_KEY: ${AI_INTERNAL_KEY:-dev-internal-key}
+      JWT_SECRET: ${JWT_SECRET:-dev-only-secret-change-me}
+      CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:8080}
+      TRUST_PROXY: "1"
+      DUFFEL_TOKEN: ${DUFFEL_TOKEN:-}
+      LITEAPI_KEY: ${LITEAPI_KEY:-}
+      MIGRATIONS_DIR: /db
+    volumes:
+      - ./db:/db:ro      # the API applies new migrations on start
+
+  web:
+    build: ./client
+    depends_on: [api]
+    ports: ["8080:80"]
+
+volumes:
+  pgdata:
+  models:
