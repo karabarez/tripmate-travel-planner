@@ -663,6 +663,9 @@ details summary { cursor: pointer; padding: 6px 0; }
 .c-stay { background: #f97316; } .c-transport { background: #0d5c75; } .c-food { background: #16a34a; }
 .c-activities { background: #7c3aed; } .c-shopping { background: #db2777; } .c-other { background: #64748b; }
 .cat-icon { flex: none; width: 32px; height: 32px; border-radius: 9px; display: grid; place-items: center; color: #fff; background: var(--muted); }
+.balance-bar { position: relative; margin: 6px 0; height: 8px; background: var(--primary-soft); }
+.balance-bar span { display: block; height: 100%; background: var(--primary); }
+.balance-bar i { position: absolute; top: -3px; bottom: -3px; width: 2px; background: currentColor; transform: translateX(-1px); }
 .people { display: grid; gap: 8px; }
 .person { display: flex; gap: 12px; align-items: center; }
 .person .grow { display: flex; flex-direction: column; }

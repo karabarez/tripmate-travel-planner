@@ -119,6 +119,7 @@ export default function Expenses({ tripId, trip, members, canEdit, role, flash, 
   const b = data.budget;
   const pct = b ? Math.round((data.total / b.total) * 100) : null;
   const me = data.people[user.id] ?? { paid: 0, share: 0, net: 0 };
+  const maxBalance = Math.max(0, ...Object.values(data.people).flatMap((p) => [p.paid, p.share]));
   const maxCat = Math.max(1, ...Object.values(data.by_category));
   const shown = data.expenses.filter((e) => filter === 'all' || e.category === filter);
   const owedToMe = data.transfers.some((t) => t.to === user.id);
@@ -171,6 +172,7 @@ export default function Expenses({ tripId, trip, members, canEdit, role, flash, 
       {/* ---------- balances and settling up */}
       <div className="card">
         <h3>Balances</h3>
+        {maxBalance > 0 && <p className="muted small">The bar shows how much each person paid. The line marks their share.</p>}
         <div className="people">
           {members.map((m) => {
             const p = data.people[m.id] ?? { paid: 0, share: 0, net: 0 };
@@ -180,6 +182,12 @@ export default function Expenses({ tripId, trip, members, canEdit, role, flash, 
                 <div className="grow">
                   <strong>{m.id === user.id ? `${m.name} (you)` : m.name}</strong>
                   <small className="muted">paid {money(p.paid)} · share {money(p.share)}</small>
+                  {maxBalance > 0 && (
+                    <div className="balance-bar" aria-hidden="true">
+                      <span style={{ width: (p.paid / maxBalance) * 100 + '%' }} />
+                      <i style={{ left: (p.share / maxBalance) * 100 + '%' }} />
+                    </div>
+                  )}
                 </div>
                 <span className={`net ${p.net > 0.004 ? 'pos' : p.net < -0.004 ? 'neg' : ''}`}>
                   {p.net > 0.004 ? `gets back ${money(p.net)}` : p.net < -0.004 ? `owes ${money(-p.net)}` : 'settled'}
