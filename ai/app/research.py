@@ -217,7 +217,27 @@ def _llm_curate(place: dict, days: int, pace: str, interests: set[str], notes: s
             chosen.append({**by_id[p["id"]], "tip": (p.get("tip") or "").strip()[:200] or None})
     if len(chosen) < max(3, n // 2):
         return None      # too few usable picks: the rules do better
-    return {"picked": chosen[:n], "overview": (out.get("overview") or "").strip()[:800] or None}
+    picked = chosen[:n]
+    overview = (out.get("overview") or "").strip()[:800] or None
+    if overview and _mentions_unpicked(overview, picked, pool):
+        print("Dropping the AI overview: it mentions a place that isn't in the plan")
+        overview = None
+    return {"picked": picked, "overview": overview}
+
+
+def _mentions_unpicked(text: str, picked: list[dict], pool: list[dict]) -> bool:
+    """Small models sometimes describe places they didn't choose. True if `text` names a
+    candidate that isn't in the plan (ignoring names that are part of a picked name,
+    e.g. "City Palace" when "City Palace Museum" was picked)."""
+    low = text.lower()
+    chosen = [c["name"].lower() for c in picked]
+    for c in pool:
+        name = c["name"].lower()
+        if len(name) < 5 or name in chosen or any(name in p for p in chosen):
+            continue
+        if re.search(rf"(?<!\w){re.escape(name)}(?!\w)", low):
+            return True
+    return False
 
 
 def _model_url() -> str:
