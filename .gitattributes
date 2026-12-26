@@ -1,0 +1,11 @@
+# Store text files with Unix (LF) line endings, on every operating system.
+# Stops the "LF will be replaced by CRLF" warnings on Windows and keeps diffs clean.
+* text=auto eol=lf
+
+# Binary files: never touch their bytes.
+*.jpg binary
+*.jpeg binary
+*.png binary
+*.webp binary
+*.ico binary
+*.pdf binary
