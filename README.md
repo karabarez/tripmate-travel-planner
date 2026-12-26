@@ -1,6 +1,19 @@
 # TripMate
 
+[![CI](https://github.com/SarahGit345/tripmate-travel-planner/actions/workflows/ci.yml/badge.svg)](https://github.com/SarahGit345/tripmate-travel-planner/actions/workflows/ci.yml)
+
 A collaborative trip planner that **re-plans itself** when the day goes wrong. Tap "Delayed 2 hrs", "It's raining" or "Too tired", and the rest of today is rebuilt around opening hours, travel time and what the group voted for.
+
+**Tech stack:** React (PWA) · Node.js + Express + Socket.IO · Python + FastAPI · PostgreSQL + pgvector · Docker · GitHub Actions
+
+**Quick start** (Windows, macOS or Linux; needs Node.js 20+ and Python 3.11+):
+
+```bash
+npm run setup     # once
+npm run dev       # then open http://localhost:5173
+```
+
+Or with Docker: `docker compose up --build`, then open http://localhost:8080. Details in [Run it](#run-it).
 
 ## The website
 
@@ -9,7 +22,7 @@ A collaborative trip planner that **re-plans itself** when the day goes wrong. T
 | `/` Home | Search (destination, dates, travellers), trending destinations with theme filters, Disruption Mode demo, how it works, features |
 | `/destinations`, `/destinations/:slug` | 13 curated destinations: best time, ideal length, approximate budget, top places with map links, "Plan this trip" |
 | `/new` | 3-step trip wizard, prefilled from search. For a curated destination it adds the top places and arranges them into days by area. |
-| `/planner` | Trip planner for any city: enter destination, dates, travellers, pace and interests. It reads Wikivoyage (places, hotels, restaurants), ranks places by how well known they are on Wikidata, checks Open-Meteo weather, groups places by area into days with times, suggests lunch spots and hotels, lists its sources, and saves the plan as a trip. Optional notes ("travelling with grandparents"); with a Claude key, Claude chooses the places and writes a tip for each and an overview. |
+| `/planner` | Trip planner for any city: enter destination, dates, travellers, pace and interests. It reads Wikivoyage (places, hotels, restaurants), ranks places by how well known they are on Wikidata, checks Open-Meteo weather, groups places by area into days with times, suggests lunch spots and hotels, lists its sources, and saves the plan as a trip. Optional notes ("travelling with grandparents"); with an AI model set up (Claude, or a free local or hosted one), it chooses the places and writes a tip for each and an overview. |
 | `/flights` | Flight search with airport autocomplete, one-way/round trip, route distance and flight time, and comparison links to Google Flights and Skyscanner (dates filled in) and Goibibo/MakeMyTrip (route page). Shows live offers if `DUFFEL_TOKEN` is set. |
 | `/hotels` | Hotels for any city: traveller-recommended stays from Wikivoyage with guide prices and distance from the centre, plus Booking.com (dates filled in) and Google Maps links. Shows live rates if `LITEAPI_KEY` is set. |
 | `/trips`, `/trips/:id` | My trips (upcoming/past), and the trip workspace: timeline with weather watch and stop notes, vote, documents, expenses, packing, photos, group (invite links, activity, delete trip) |
