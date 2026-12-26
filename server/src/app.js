@@ -12,7 +12,8 @@ import { requireAuth } from './middleware/auth.js';
 
 export function createApp({ corsOrigin }) {
   const app = express();
-  app.set('trust proxy', process.env.TRUST_PROXY ?? 'loopback'); // behind Vite/nginx: rate-limit on the real client IP
+  const trustProxy = process.env.TRUST_PROXY ?? 'loopback';
+  app.set('trust proxy', /^\d+$/.test(trustProxy) ? Number(trustProxy) : trustProxy); // numeric env values are hop counts
   app.use(helmet());
   app.use(cors({ origin: corsOrigin }));
   // Ticket uploads arrive as base64 JSON (8 MB file -> ~11 MB body); everything else stays small.
