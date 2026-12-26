@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { itineraryText } from '../lib/itinerary.js';
+import { useEffect, useRef, useState } from 'react';
 import { api, downloadCalendar } from '../lib/api.js';
 import AddStop from './AddStop.jsx';
 import Icon from './Icon.jsx';
@@ -95,6 +96,21 @@ export default function Timeline({ tripId, trip, stops, days, canEdit, role, rel
   const [changes, setChanges] = useState(null);
   const [maps, setMaps] = useState({});
   const [note, setNote] = useState(null); // { id, text } while editing a stop's note
+  const [copied, setCopied] = useState(false);
+  const copyTimer = useRef();
+  useEffect(() => () => clearTimeout(copyTimer.current), []);
+
+  const copyItinerary = async () => {
+    try {
+      await navigator.clipboard.writeText(itineraryText(trip.start_date, stops));
+      setCopied(true);
+      clearTimeout(copyTimer.current);
+      copyTimer.current = setTimeout(() => setCopied(false), 2000);
+    } catch {
+      flash('Could not copy the itinerary. Check clipboard permissions and try again.');
+    }
+  };
+
   const [day, setDay] = useState(() => todayIndex(trip, days));
 
   useEffect(() => {
@@ -173,6 +189,9 @@ export default function Timeline({ tripId, trip, stops, days, canEdit, role, rel
 
       <div className="row wrap">
         {canEdit && <button className="ghost" disabled={busy} onClick={optimize}>Regroup stops by area</button>}
+        <button className="ghost" onClick={copyItinerary} disabled={!stops.some((s) => s.status === 'planned')} aria-live="polite">
+          {copied ? 'Copied!' : 'Copy itinerary'}
+        </button>
         <button className="ghost" onClick={() => downloadCalendar(tripId, trip.title).catch((e) => flash(e.message))}>Export to calendar (.ics)</button>
       </div>
 
