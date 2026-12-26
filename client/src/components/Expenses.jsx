@@ -26,6 +26,7 @@ export default function Expenses({ tripId, trip, members, canEdit, role, flash, 
   const [form, setForm] = useState(blank);
   const [budgetEdit, setBudgetEdit] = useState(null);
   const [upi, setUpi] = useState(user.upi_id ?? '');
+  const [search, setSearch] = useState('');
   const [filter, setFilter] = useState('all');
   const [paying, setPaying] = useState(null); // transfer index awaiting "mark as paid" after UPI
 
@@ -120,7 +121,12 @@ export default function Expenses({ tripId, trip, members, canEdit, role, flash, 
   const pct = b ? Math.round((data.total / b.total) * 100) : null;
   const me = data.people[user.id] ?? { paid: 0, share: 0, net: 0 };
   const maxCat = Math.max(1, ...Object.values(data.by_category));
-  const shown = data.expenses.filter((e) => filter === 'all' || e.category === filter);
+  const query = search.trim().toLowerCase();
+  const shown = data.expenses.filter((e) => {
+    if (filter !== 'all' && e.category !== filter) return false;
+    return !query || [e.description, e.paid_by_name, name(e.paid_by), e.category, CAT[e.category]?.[1]]
+      .some((value) => value?.toLowerCase().includes(query));
+  });
   const owedToMe = data.transfers.some((t) => t.to === user.id);
 
   return (
@@ -300,6 +306,9 @@ export default function Expenses({ tripId, trip, members, canEdit, role, flash, 
               <button className="ghost small" onClick={exportCsv}>Download CSV</button>
             </div>
           </div>
+          <input type="search" aria-label="Search expenses" placeholder="Search description, payer or category"
+            value={search} onChange={(e) => setSearch(e.target.value)} />
+          {!shown.length && <p role="status" className="muted">No expenses match</p>}
           {shown.map((e) => {
             const mine = e.shares.find((s) => s.user_id === user.id);
             const deletable = role === 'owner' || e.created_by === user.id || e.paid_by === user.id;
