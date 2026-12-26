@@ -606,6 +606,9 @@ details summary { cursor: pointer; padding: 6px 0; }
 .dropzone.over { border-color: var(--primary); background: var(--primary-soft); }
 .dropzone p { margin: 0; color: var(--ink); }
 .row.center { justify-content: center; }
+@media (prefers-reduced-motion: reduce) {
+  .progress-card .spinner { animation: none; }
+}
 .spinner.inline { display: inline-block; width: 16px; height: 16px; border-width: 2px; vertical-align: -3px; margin-right: 4px; }
 .trip-content textarea { width: 100%; font: inherit; padding: 11px 14px; border: 1.5px solid var(--line); border-radius: var(--radius-sm); resize: vertical; }
 .ticket-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 14px; }

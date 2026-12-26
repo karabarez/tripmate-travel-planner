@@ -151,11 +151,13 @@ export default function Planner() {
       <div className="container section results-wrap">
         {busy && (
           <div className="progress-card">
-            <span className="spinner" />
+            <span className="spinner" aria-hidden="true" />
             <div>
-              <strong>Planning {form.destination}…</strong>
+              <div role="status">
+                <strong>Planning {form.destination}…</strong>
+                <p className="muted small">This can take a few minutes with a local AI model. Keep this page open.</p>
+              </div>
               <ol className="progress-steps">{STEPS.map((s, i) => <li key={s} className={i < step ? 'done' : i === step ? 'now' : ''}>{s}</li>)}</ol>
-              <small className="muted">A city we haven't looked up before can take up to a minute.</small>
             </div>
           </div>
         )}
