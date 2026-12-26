@@ -82,3 +82,20 @@ def test_call_json_request_and_replies(monkeypatch):
     assert llm.call_json("s", "u", {}) is None
     monkeypatch.setattr(llm, "_client", _fake_client(_Resp("not json"), {}))
     assert llm.call_json("s", "u", {}) is None
+
+
+def test_overview_naming_a_place_not_in_the_plan_is_dropped(monkeypatch):
+    cands = _cands(8)
+    cands[2]["name"], cands[4]["name"] = "Nahargarh Fort", "City Palace Museum"
+    cands[6]["name"] = "City Palace"
+
+    def reply(overview):
+        return lambda *a, **k: {"overview": overview,
+                                "picks": [{"id": "p0", "tip": "a"}, {"id": "p1", "tip": "b"}, {"id": "p4", "tip": "c"}]}
+    # Mentions Nahargarh Fort, which wasn't picked: overview dropped, picks kept.
+    monkeypatch.setattr(research.llm, "call_json", reply("End the day at Nahargarh Fort for sunset."))
+    out = research._llm_curate(PLACE, 1, "balanced", set(), "", cands, 3)
+    assert out["overview"] is None and len(out["picked"]) == 3
+    # "City Palace" is part of the picked "City Palace Museum": fine.
+    monkeypatch.setattr(research.llm, "call_json", reply("Start at the City Palace Museum, then Place 0."))
+    assert research._llm_curate(PLACE, 1, "balanced", set(), "", cands, 3)["overview"].startswith("Start")
