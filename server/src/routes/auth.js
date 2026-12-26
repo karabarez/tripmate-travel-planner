@@ -3,8 +3,11 @@ import bcrypt from 'bcryptjs';
 import { z } from 'zod';
 import { query } from '../lib/db.js';
 import { requireAuth, signToken } from '../middleware/auth.js';
+import { rateLimit } from '../middleware/rateLimit.js';
 
 const r = Router();
+const loginRateLimit = rateLimit(10, 'Too many attempts. Try again in a minute.');
+const signupRateLimit = rateLimit(10, 'Too many attempts. Try again in a minute.');
 
 const Signup = z.object({
   email: z.string().email().transform((s) => s.toLowerCase()),
@@ -15,7 +18,7 @@ const Login = z.object({ email: z.string().email().transform((s) => s.toLowerCas
 
 const publicUser = ({ id, email, name, upi_id }) => ({ id, email, name, upi_id: upi_id ?? null });
 
-r.post('/signup', async (req, res) => {
+r.post('/signup', signupRateLimit, async (req, res) => {
   const body = Signup.parse(req.body);
   const hash = await bcrypt.hash(body.password, 12);
   const { rows } = await query(
@@ -27,7 +30,7 @@ r.post('/signup', async (req, res) => {
   res.status(201).json({ token: signToken(rows[0]), user: publicUser(rows[0]) });
 });
 
-r.post('/login', async (req, res) => {
+r.post('/login', loginRateLimit, async (req, res) => {
   const body = Login.parse(req.body);
   const { rows } = await query('SELECT * FROM users WHERE email = $1', [body.email]);
   const ok = rows[0] && (await bcrypt.compare(body.password, rows[0].password_hash));
