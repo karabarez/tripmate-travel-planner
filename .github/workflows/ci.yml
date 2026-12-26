@@ -4,7 +4,13 @@ name: CI
 
 on:
   push:
+    branches: [main]      # pull requests are checked by the pull_request event below
   pull_request:
+
+# A newer push to the same branch or pull request cancels the older, unfinished run.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
